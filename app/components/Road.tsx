@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { Mesh } from 'three';
+import { RigidBody, CuboidCollider } from '@react-three/rapier';
 
 export default function Road() {
   const roadRef = useRef<Mesh>(null);
@@ -83,6 +84,18 @@ export default function Road() {
         <planeGeometry args={[100, 100]} />
         <meshStandardMaterial color="#3a5f3a" />
       </mesh>
+
+      {/* 物理コライダー（地面） */}
+      <RigidBody
+        type="fixed"
+        position={[0, -0.5, 0]}
+        friction={1.0}
+        restitution={0.1}
+        userData={{ isGround: true }}
+      >
+        {/* Rapierの明示的なキューボイドコライダーを使用（100x1x100） */}
+        <CuboidCollider args={[50, 0.5, 50]} />
+      </RigidBody>
     </group>
   );
 }

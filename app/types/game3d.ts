@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+
 
 export type Position3D = {
   x: number;

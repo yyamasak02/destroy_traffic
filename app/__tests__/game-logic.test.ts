@@ -1,4 +1,4 @@
-import { type Vehicle, type GameState } from '../types/game';
+
 
 describe('Game Logic', () => {
   test('車両破壊時にスコアが正しく計算される', () => {

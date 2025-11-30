@@ -1,9 +1,15 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Mesh, Group } from 'three';
+import { Group } from 'three';
 import { useFrame } from '@react-three/fiber';
 import { type Vehicle3D } from '../types/game3d';
+
+const VEHICLE_DIMENSIONS = {
+  car: { width: 1.8, height: 1.5, length: 4.5 },
+  truck: { width: 2.5, height: 3.0, length: 7.0 },
+  bus: { width: 2.5, height: 3.2, length: 9.0 },
+};
 
 type VehicleProps = {
   vehicle: Vehicle3D;
@@ -11,18 +17,12 @@ type VehicleProps = {
 };
 
 export default function Vehicle({ vehicle, onDestroy }: VehicleProps) {
+  const dim = VEHICLE_DIMENSIONS[vehicle.type];
   const groupRef = useRef<Group>(null);
   const [hovered, setHovered] = useState(false);
+  const [shouldRender, setShouldRender] = useState(true); // New state to control rendering
 
-  const dimensions = {
-    car: { width: 1.8, height: 1.2, length: 3.5 },
-    truck: { width: 2.2, height: 2.5, length: 5 },
-    bus: { width: 2.5, height: 3, length: 8 },
-  };
-
-  const dim = dimensions[vehicle.type];
-
-  useFrame((state) => {
+  useFrame(() => {
     if (vehicle.destroyed && groupRef.current) {
       // 破壊アニメーション
       const elapsed = (Date.now() - (vehicle.destroyedAt || 0)) / 1000;
@@ -33,10 +33,15 @@ export default function Vehicle({ vehicle, onDestroy }: VehicleProps) {
       } else {
         groupRef.current.scale.set(0.1, 0.1, 0.1);
       }
+
+      // Check if 2 seconds have passed after destruction
+      if (elapsed > 2 && shouldRender) {
+        setShouldRender(false); // Stop rendering after 2 seconds
+      }
     }
   });
 
-  if (vehicle.destroyed && Date.now() - (vehicle.destroyedAt || 0) > 2000) {
+  if (!shouldRender) { // Use the new state to control rendering
     return null;
   }
 

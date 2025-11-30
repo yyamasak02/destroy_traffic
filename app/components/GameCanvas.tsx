@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { type GameState, type Vehicle, type Position } from '../types/game';
+import { type GameState, type Vehicle } from '../types/game';
 
 const CANVAS_WIDTH = 800;
 const CANVAS_HEIGHT = 600;
@@ -13,17 +13,8 @@ const GRID_ROWS = 4;
 
 export default function GameCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [gameState, setGameState] = useState<GameState>({
-    player: { position: { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 100 }, stress: 100 },
-    vehicles: [],
-    score: 0,
-    cleared: false,
-    totalVehicles: 0,
-  });
-
-  // ゲームの初期化
-  useEffect(() => {
-    const vehicles: Vehicle[] = [];
+  const [gameState, setGameState] = useState<GameState>(() => {
+    const initialVehicles: Vehicle[] = [];
     let id = 0;
 
     // グリッド状に車両を配置（渋滞を表現）
@@ -33,7 +24,7 @@ export default function GameCanvas() {
         const y = 80 + row * (VEHICLE_HEIGHT + 30);
         const types: Array<'car' | 'truck' | 'bus'> = ['car', 'truck', 'bus'];
 
-        vehicles.push({
+        initialVehicles.push({
           id: `vehicle-${id++}`,
           position: { x, y },
           type: types[Math.floor(Math.random() * types.length)],
@@ -42,12 +33,14 @@ export default function GameCanvas() {
       }
     }
 
-    setGameState(prev => ({
-      ...prev,
-      vehicles,
-      totalVehicles: vehicles.length,
-    }));
-  }, []);
+    return {
+      player: { position: { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 100 }, stress: 100 },
+      vehicles: initialVehicles,
+      score: 0,
+      cleared: false,
+      totalVehicles: initialVehicles.length,
+    };
+  });
 
   // 描画処理
   useEffect(() => {
@@ -80,31 +73,7 @@ export default function GameCanvas() {
 
     // 車両を描画
     gameState.vehicles.forEach(vehicle => {
-      if (vehicle.destroyed) {
-        // 破壊されたエフェクト
-        ctx.fillStyle = '#ff0000';
-        ctx.globalAlpha = 0.3;
-        ctx.fillRect(
-          vehicle.position.x - 10,
-          vehicle.position.y - 10,
-          VEHICLE_WIDTH + 20,
-          VEHICLE_HEIGHT + 20
-        );
-        ctx.globalAlpha = 1.0;
-
-        // 破片を描画
-        ctx.fillStyle = '#888888';
-        for (let i = 0; i < 5; i++) {
-          const offsetX = Math.random() * 40 - 20;
-          const offsetY = Math.random() * 40 - 20;
-          ctx.fillRect(
-            vehicle.position.x + VEHICLE_WIDTH / 2 + offsetX,
-            vehicle.position.y + VEHICLE_HEIGHT / 2 + offsetY,
-            8,
-            8
-          );
-        }
-      } else {
+      if (!vehicle.destroyed) {
         // 通常の車両
         const colors = {
           car: '#4a90e2',

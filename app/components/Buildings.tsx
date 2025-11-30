@@ -13,63 +13,59 @@ type Building = {
   windows: boolean[][];
 };
 
+// Helper function to generate a single building
+function generateBuilding(id: number, isRightSide: boolean, buildingColors: string[]) {
+  const height = 5 + Math.random() * 10;
+  const floors = Math.floor(height / 2);
+  const windows: boolean[][] = [];
+  for (let floor = 0; floor < floors; floor++) {
+    windows[floor] = [];
+    for (let windowIdx = 0; windowIdx < 3; windowIdx++) {
+      windows[floor][windowIdx] = Math.random() > 0.3;
+    }
+  }
+  return {
+    id,
+    x: isRightSide ? 17 + Math.random() * 3 : -17 - Math.random() * 3,
+    z: Math.floor(id / 2) * 8 - 30, // Adjust z calculation based on id
+    width: 4 + Math.random() * 2,
+    height,
+    depth: 4 + Math.random() * 2,
+    color: buildingColors[Math.floor(Math.random() * buildingColors.length)],
+    windows,
+  };
+}
+
+// Helper function to generate a single tree
+function generateTree(id: number) {
+  const x = id % 2 === 0 ? -14.5 : 14.5;
+  const z = Math.floor(id / 2) * 10 - 30 + Math.random() * 2;
+  return { x, z, id };
+}
+
 export default function Buildings() {
+  const buildingColors = useMemo(() => ['#4A4A4A', '#5A5A5A', '#6A6A6A', '#3A3A3A', '#7A7A7A'], []);
+
   const buildings = useMemo(() => {
     const buildingList: Building[] = [];
-    const buildingColors = ['#4A4A4A', '#5A5A5A', '#6A6A6A', '#3A3A3A', '#7A7A7A'];
-
-    // 左側の建物
+    // Left side buildings
     for (let i = 0; i < 8; i++) {
-      const height = 5 + Math.random() * 10;
-      const floors = Math.floor(height / 2);
-      const windows: boolean[][] = [];
-
-      for (let floor = 0; floor < floors; floor++) {
-        windows[floor] = [];
-        for (let windowIdx = 0; windowIdx < 3; windowIdx++) {
-          windows[floor][windowIdx] = Math.random() > 0.3;
-        }
-      }
-
-      buildingList.push({
-        id: i,
-        x: -17 - Math.random() * 3,
-        z: i * 8 - 30,
-        width: 4 + Math.random() * 2,
-        height,
-        depth: 4 + Math.random() * 2,
-        color: buildingColors[Math.floor(Math.random() * buildingColors.length)],
-        windows,
-      });
+      buildingList.push(generateBuilding(i, false, buildingColors));
     }
-
-    // 右側の建物
+    // Right side buildings
     for (let i = 0; i < 8; i++) {
-      const height = 5 + Math.random() * 10;
-      const floors = Math.floor(height / 2);
-      const windows: boolean[][] = [];
-
-      for (let floor = 0; floor < floors; floor++) {
-        windows[floor] = [];
-        for (let windowIdx = 0; windowIdx < 3; windowIdx++) {
-          windows[floor][windowIdx] = Math.random() > 0.3;
-        }
-      }
-
-      buildingList.push({
-        id: i + 8,
-        x: 17 + Math.random() * 3,
-        z: i * 8 - 30,
-        width: 4 + Math.random() * 2,
-        height,
-        depth: 4 + Math.random() * 2,
-        color: buildingColors[Math.floor(Math.random() * buildingColors.length)],
-        windows,
-      });
+      buildingList.push(generateBuilding(i + 8, true, buildingColors));
     }
-
     return buildingList;
-  }, []);
+  }, [buildingColors]);
+
+  const trees = useMemo(() => {
+    const treeList = [];
+    for (let i = 0; i < 12; i++) {
+      treeList.push(generateTree(i));
+    }
+    return treeList;
+  }, []); // Empty dependency array means it runs once on mount
 
   return (
     <group>
@@ -154,28 +150,24 @@ export default function Buildings() {
       ))}
 
       {/* 木 */}
-      {Array.from({ length: 12 }).map((_, i) => {
-        const x = i % 2 === 0 ? -14.5 : 14.5;
-        const z = Math.floor(i / 2) * 10 - 30 + Math.random() * 2;
-        return (
-          <group key={`tree-${i}`} position={[x, 0, z]}>
-            {/* 幹 */}
-            <mesh castShadow>
-              <cylinderGeometry args={[0.3, 0.3, 2, 8]} />
-              <meshStandardMaterial color="#4A2511" />
-            </mesh>
-            {/* 葉 */}
-            <mesh position={[0, 2.5, 0]} castShadow>
-              <coneGeometry args={[1.2, 2, 8]} />
-              <meshStandardMaterial color="#2D5016" />
-            </mesh>
-            <mesh position={[0, 3.5, 0]} castShadow>
-              <coneGeometry args={[1, 1.5, 8]} />
-              <meshStandardMaterial color="#2D5016" />
-            </mesh>
-          </group>
-        );
-      })}
+      {trees.map((tree) => (
+        <group key={`tree-${tree.id}`} position={[tree.x, 0, tree.z]}>
+          {/* 幹 */}
+          <mesh castShadow>
+            <cylinderGeometry args={[0.3, 0.3, 2, 8]} />
+            <meshStandardMaterial color="#4A2511" />
+          </mesh>
+          {/* 葉 */}
+          <mesh position={[0, 2.5, 0]} castShadow>
+            <coneGeometry args={[1.2, 2, 8]} />
+            <meshStandardMaterial color="#2D5016" />
+          </mesh>
+          <mesh position={[0, 3.5, 0]} castShadow>
+            <coneGeometry args={[1, 1.5, 8]} />
+            <meshStandardMaterial color="#2D5016" />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }

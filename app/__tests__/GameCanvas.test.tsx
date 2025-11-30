@@ -1,6 +1,22 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import GameCanvas from '../components/GameCanvas';
 
+// Define a type for the mocked CanvasRenderingContext2D
+type MockCanvasRenderingContext2D = {
+  fillStyle: string;
+  fillRect: jest.Mock;
+  strokeStyle: string;
+  setLineDash: jest.Mock;
+  lineWidth: number;
+  beginPath: jest.Mock;
+  moveTo: jest.Mock;
+  lineTo: jest.Mock;
+  stroke: jest.Mock;
+  globalAlpha: number;
+  arc: jest.Mock;
+  fill: jest.Mock;
+};
+
 // Canvas APIをモック
 beforeAll(() => {
   HTMLCanvasElement.prototype.getContext = jest.fn(() => ({
@@ -16,7 +32,7 @@ beforeAll(() => {
     globalAlpha: 1,
     arc: jest.fn(),
     fill: jest.fn(),
-  })) as any;
+  })) as unknown as MockCanvasRenderingContext2D;
 });
 
 describe('GameCanvas Component', () => {

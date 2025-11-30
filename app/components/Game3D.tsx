@@ -5,6 +5,8 @@ import { OrbitControls, Sky, Environment } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import { Suspense, useState } from 'react';
 import TrafficScene from './TrafficScene';
+import Buildings from './Buildings';
+import Player from './Player';
 import { type GameState3D } from '../types/game3d';
 
 export default function Game3D() {
@@ -98,7 +100,10 @@ export default function Game3D() {
               shadow-camera-bottom={-20}
             />
 
-            <Physics gravity={[0, -20, 0]}>
+            <Buildings />
+            <Player position={gameState.player.position} />
+
+            <Physics gravity={[0, -9.81, 0]}>
               <TrafficScene
                 gameState={gameState}
                 setGameState={setGameState}
